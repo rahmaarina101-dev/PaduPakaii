@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorit Saya - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .favorites-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+        
+        .favorites-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .favorites-count {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .empty-favorites {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .empty-favorites i {
+            font-size: 4rem;
+            color: #ffcccc;
+            margin-bottom: 20px;
+        }
+        
+        .favorite-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .favorite-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        .favorite-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .favorite-info {
+            flex: 1;
+        }
+        
+        .favorite-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .favorite-price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .favorite-category {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .favorite-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-remove-favorite {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-move-to-cart {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-buy-favorite {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="favorites-page">
+        <div class="favorites-header">
+            <h1><i class="fas fa-heart" style="color: #e74c3c;"></i> Favorit Saya</h1>
+            <p>Koleksi produk yang paling kamu sukai</p>
+        </div>
+        
+        <div class="favorites-count">
+            Kamu memiliki <span id="favorites-total">0</span> produk favorit
+        </div>
+        
+        <div id="favorites-container">
+            <!-- Favorites akan di-load via JavaScript -->
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Render Favorites
+        function renderFavorites() {
+            const container = document.getElementById('favorites-container');
+            const totalElement = document.getElementById('favorites-total');
+            
+            if (!container) return;
+            
+            try {
+                const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                
+                if (favorites.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-favorites">
+                            <i class="fas fa-heart-broken"></i>
+                            <h3>Belum ada produk favorit</h3>
+                            <p>Tambahkan produk ke favorit dengan menekan tombol hati ❤️ di halaman produk</p>
+                            <a href="catalog.html" class="btn-hero" style="margin-top: 20px;">
+                                Jelajahi Katalog
+                            </a>
+                        </div>
+                    `;
+                    if (totalElement) totalElement.textContent = '0';
+                    return;
+                }
+                
+                let favoritesHTML = '';
+                
+                favorites.forEach((product, index) => {
+                    const productName = product.name || 'Produk Tanpa Nama';
+                    const productPrice = product.price || 0;
+                    const productImage = product.image || 'https://via.placeholder.com/150/eee/666?text=Produk';
+                    const productCategory = product.category || 'uncategorized';
+                    
+                    favoritesHTML += `
+                        <div class="favorite-item" data-index="${index}">
+                            <img src="${productImage}" 
+                                 alt="${productName}" 
+                                 class="favorite-image"
+                                 onerror="this.src='https://via.placeholder.com/150/eee/666?text=Gambar+Tidak+Tersedia'">
+                            <div class="favorite-info">
+                                <h3 class="favorite-name">${productName}</h3>
+                                <p class="favorite-price">Rp ${productPrice.toLocaleString()}</p>
+                                <span class="favorite-category">${productCategory.toUpperCase()}</span>
+                                <div class="favorite-actions">
+                                    <button class="btn-remove-favorite" onclick="removeFromFavorites(${index})">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                    <button class="btn-move-to-cart" onclick="addFavoriteToCart(${index})">
+                                        <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+                                    </button>
+                                    <button class="btn-buy-favorite" onclick="buyFavoriteNow(${index})">
+                                        <i class="fas fa-bolt"></i> Beli Sekarang
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = favoritesHTML;
+                if (totalElement) totalElement.textContent = favorites.length;
+                
+            } catch (error) {
+                console.error('Error rendering favorites:', error);
+                container.innerHTML = `
+                    <div class="empty-favorites">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Terjadi kesalahan</h3>
+                        <p>${error.message}</p>
+                        <button onclick="clearAllData()" class="btn-hero" style="margin-top: 10px; background: #ff6b6b;">
+                            <i class="fas fa-trash"></i> Reset Data
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Remove from favorites
+        function removeFromFavorites(index) {
+            try {
+                const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                
+                if (index >= 0 && index < favorites.length) {
+                    const removedProduct = favorites[index];
+                    favorites.splice(index, 1);
+                    localStorage.setItem('favorites', JSON.stringify(favorites));
+                    
+                    updateAllCounters();
+                    renderFavorites();
+                    showNotificationGlobal(`"${removedProduct.name || 'Produk'}" dihapus dari favorit`, 'info');
+                }
+            } catch (error) {
+                console.error('Error removing from favorites:', error);
+                showNotificationGlobal('Gagal menghapus dari favorit', 'error');
+            }
+        }
+        
+        // Add favorite to cart
+        function addFavoriteToCart(index) {
+            try {
+                const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                
+                if (index >= 0 && index < favorites.length) {
+                    const product = favorites[index];
+                    // Gunakan fungsi global
+                    addToCartGlobal(product.id);
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                showNotificationGlobal('Gagal menambahkan ke keranjang', 'error');
+            }
+        }
+        
+        // Buy favorite now
+        function buyFavoriteNow(index) {
+            addFavoriteToCart(index);
+            setTimeout(() => {
+                window.location.href = 'checkout.html';
+            }, 500);
+        }
+        
+        // Clear all data (debug)
+        function clearAllData() {
+            if (confirm('Yakin ingin menghapus semua data favorit?')) {
+                localStorage.removeItem('favorites');
+                updateAllCounters();
+                renderFavorites();
+                showNotificationGlobal('Semua favorit telah dihapus', 'info');
+            }
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Favorites page loaded');
+            renderFavorites();
+        });
+        
+        // Listen for storage changes
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'favorites') {
+                renderFavorites();
+            }
+        });
+    </script>
+</body>
+</html>

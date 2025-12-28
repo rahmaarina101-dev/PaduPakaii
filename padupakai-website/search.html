@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cari Produk - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .search-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+        }
+        
+        .search-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+        }
+        
+        .search-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .filter-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-group {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .filter-group h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-option label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .price-range {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .price-value {
+            text-align: center;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .results-count {
+            margin: 2rem 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+   <!-- Navigation Bar -->
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+            <span>PaduPakai</span>
+        </a>
+        
+        <div class="nav-menu">
+            <a href="catalog.html" class="nav-link">Katalog</a>
+            <a href="mixmatch.html" class="nav-link active">Mix & Match</a>
+        </div>
+        
+        <div class="nav-icons">
+            <a href="search.html" class="icon-link">
+                <i class="fas fa-search"></i>
+            </a>
+            <a href="favorites.html" class="icon-link">
+                <i class="fas fa-heart"></i>
+                <span class="badge" id="favorite-count">0</span>
+            </a>
+            <a href="cart.html" class="icon-link">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="badge" id="cart-count">0</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+    <div class="search-page">
+        <div class="search-header">
+            <h1>Cari Produk Impianmu</h1>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Cari baju, kategori, atau merek...">
+                <button class="search-btn">
+                    <i class="fas fa-search"></i> Cari
+                </button>
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-group">
+                    <h3>Kategori</h3>
+                    <div class="filter-options">
+                        <label><input type="checkbox" name="category" value="wanita"> Wanita</label>
+                        <label><input type="checkbox" name="category" value="pria"> Pria</label>
+                        <label><input type="checkbox" name="category" value="anak"> Anak</label>
+                        <label><input type="checkbox" name="category" value="bayi"> Bayi</label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h3>Harga</h3>
+                    <input type="range" class="price-range" min="0" max="1000000" value="500000">
+                    <div class="price-value">Rp 500.000</div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Rp 0</span>
+                        <span>Rp 1.000.000</span>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h3>Ukuran</h3>
+                    <div class="filter-options">
+                        <label><input type="checkbox" value="S"> S</label>
+                        <label><input type="checkbox" value="M"> M</label>
+                        <label><input type="checkbox" value="L"> L</label>
+                        <label><input type="checkbox" value="XL"> XL</label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h3>Warna</h3>
+                    <div class="filter-options">
+                        <label><input type="checkbox" value="putih"> Putih</label>
+                        <label><input type="checkbox" value="hitam"> Hitam</label>
+                        <label><input type="checkbox" value="merah"> Merah</label>
+                        <label><input type="checkbox" value="biru"> Biru</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>🔥 Rekomendasi untuk Kamu</h2>
+        <p class="results-count">Menampilkan produk</p>
+        
+        <div class="products-grid" id="search-results">
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function updateCounters() {
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                
+                document.querySelectorAll('#cart-count').forEach(el => {
+                    el.textContent = cart.length;
+                });
+                
+                document.querySelectorAll('#favorite-count').forEach(el => {
+                    el.textContent = favorites.length;
+                });
+                
+            } catch (error) {
+                console.error('Error updating counters:', error);
+            }
+        }
+        
+        function renderSearchResults() {
+            const container = document.getElementById('search-results');
+            if (!container) return;
+            
+            const products = [
+                {
+                    id: 1,
+                    name: "Kaos Polo Premium",
+                    price: 189000,
+                    category: "pria",
+                    image: "https://via.placeholder.com/400x500/FF6B6B/FFFFFF?text=Polo+Shirt"
+                },
+                {
+                    id: 2,
+                    name: "Dress Floral Wanita",
+                    price: 349000,
+                    category: "wanita",
+                    image: "https://via.placeholder.com/400x500/4ECDC4/FFFFFF?text=Floral+Dress"
+                }
+            ];
+            
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = `
+                    <div class="product-card" data-id="${product.id}">
+                        <img src="${product.image}" alt="${product.name}" class="product-img">
+                        <div class="product-info">
+                            <h3 class="product-name">${product.name}</h3>
+                            <p class="product-price">Rp ${product.price.toLocaleString()}</p>
+                            <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">
+                                Kategori: ${product.category.toUpperCase()}
+                            </p>
+                            <div class="product-actions">
+                                <button class="btn-action btn-like" onclick="addToFavorite(${product.id})">
+                                    <i class="fas fa-heart"></i> Suka
+                                </button>
+                                <button class="btn-action btn-cart" onclick="addToCart(${product.id})">
+                                    <i class="fas fa-shopping-cart"></i> Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += productCard;
+            });
+        }
+        
+        function addToFavorite(productId) {
+            alert('Ditambahkan ke favorit!');
+        }
+        
+        function addToCart(productId) {
+            alert('Ditambahkan ke keranjang!');
+        }
+        
+        document.querySelector('.search-btn').addEventListener('click', function() {
+            const searchTerm = document.querySelector('.search-input').value.toLowerCase();
+            alert('Fitur pencarian untuk: ' + searchTerm);
+        });
+        
+        const priceRange = document.querySelector('.price-range');
+        const priceValue = document.querySelector('.price-value');
+        
+        priceRange.addEventListener('input', function() {
+            priceValue.textContent = 'Rp ' + parseInt(this.value).toLocaleString();
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCounters();
+            renderSearchResults();
+        });
+    </script>
+</body>
+</html>

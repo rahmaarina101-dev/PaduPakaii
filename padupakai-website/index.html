@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaduPakai - Fashion Terbaik untuk Semua</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        /* Tambahan CSS untuk index.html */
+        .product-fullscreen {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .product-fullscreen:hover {
+            transform: scale(1.01);
+        }
+        
+        .product-actions button {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Selamat datang di PaduPakai</h1>
+            <p class="subtitle">Selamat belanja!</p>
+        </div>
+    </section>
+
+    <!-- Best Seller Products (FULLSCREEN) -->
+    <section class="fullscreen-products">
+        <!-- Produk 1 -->
+        <div class="product-fullscreen" onclick="goToProductDetail(1)">
+            <div class="product-bg" style="background-image: url('https://images.unsplash.com/photo-1544441893-675973e31985?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');"></div>
+            <div class="product-overlay">
+                <div class="product-info-left">
+                    <h2 class="product-title">Kaos Polo Premium</h2>
+                    <p class="product-description">
+                        Kaos polo dengan bahan katun premium, nyaman dipakai untuk berbagai aktivitas.
+                    </p>
+                    <div class="product-price-container">
+                        <span class="price-current">Rp189.000</span>
+                        <span class="price-original">Rp200.000</span>
+                    </div>
+                    <div class="product-promo">
+                        <i class="fas fa-clock"></i> Limited Offers 25 Des 2025 - 1 Jan 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Produk 2 -->
+        <div class="product-fullscreen" onclick="goToProductDetail(2)">
+            <div class="product-bg" style="background-image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');"></div>
+            <div class="product-overlay">
+                <div class="product-info-left">
+                    <h2 class="product-title">Dress Floral Wanita</h2>
+                    <p class="product-description">
+                        Dress dengan motif floral elegan, bahan premium yang nyaman dan stylish.
+                    </p>
+                    <div class="product-price-container">
+                        <span class="price-current">Rp349.000</span>
+                        <span class="price-original">Rp399.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Produk 3 -->
+        <div class="product-fullscreen" onclick="goToProductDetail(3)">
+            <div class="product-bg" style="background-image: url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');"></div>
+            <div class="product-overlay">
+                <div class="product-info-left">
+                    <h2 class="product-title">Kemeja Denim Pria</h2>
+                    <p class="product-description">
+                        Kemeja denim dengan cutting modern, cocok untuk tampilan kasual sehari-hari.
+                    </p>
+                    <div class="product-price-container">
+                        <span class="price-current">Rp279.000</span>
+                        <span class="price-original">Rp299.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Seller Grid Section -->
+    <section class="best-seller" style="max-width: 1200px; margin: 4rem auto; padding: 0 2rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem; color: #333; font-size: 2.2rem;">
+            🔥 Best Seller
+        </h2>
+        <div class="products-grid" id="best-seller-products">
+            <!-- Produk akan di-load via JavaScript -->
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Render Best Seller Products
+        function renderBestSeller() {
+            const container = document.getElementById('best-seller-products');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            window.GLOBAL_PRODUCTS.bestSeller.forEach(product => {
+                const productCard = `
+                    <div class="product-card" onclick="goToProductDetail(${product.id})">
+                        <img src="${product.image}" 
+                             alt="${product.name}" 
+                             class="product-img"
+                             onerror="this.src='https://via.placeholder.com/400x500/eee/666?text=Produk'">
+                        <div class="product-info">
+                            <h3 class="product-name">${product.name}</h3>
+                            <p class="product-price">Rp ${product.price.toLocaleString()}</p>
+                            <div class="product-actions">
+                                <button class="btn-action btn-like" onclick="event.stopPropagation(); addToFavoritesGlobal(${product.id})">
+                                    <i class="fas fa-heart"></i> Suka
+                                </button>
+                                <button class="btn-action btn-cart" onclick="event.stopPropagation(); addToCartGlobal(${product.id})">
+                                    <i class="fas fa-shopping-cart"></i> Keranjang
+                                </button>
+                                <button class="btn-action btn-buy" onclick="event.stopPropagation(); buyNowGlobal(${product.id})">
+                                    Beli
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += productCard;
+            });
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Index page loaded');
+            renderBestSeller();
+        });
+    </script>
+</body>
+</html>

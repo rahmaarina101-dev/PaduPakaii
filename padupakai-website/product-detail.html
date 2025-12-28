@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .product-detail-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+        }
+        
+        .product-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 900px) {
+            .product-detail-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .product-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: zoom-in;
+        }
+        
+        .thumbnail-container {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .thumbnail.active {
+            opacity: 1;
+            border-color: #e74c3c;
+        }
+        
+        .thumbnail:hover {
+            opacity: 1;
+        }
+        
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .product-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-price {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+        }
+        
+        .stars {
+            color: #FFD700;
+        }
+        
+        .product-category {
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .product-description {
+            line-height: 1.8;
+            color: #555;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
+        }
+        
+        .option-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .option-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .color-options, .size-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option, .size-option {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .color-option.selected, .size-option.selected {
+            border-color: #e74c3c;
+            background: #ffeaea;
+            color: #e74c3c;
+        }
+        
+        .color-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 2rem;
+        }
+        
+        .qty-control {
+            display: flex;
+            align-items: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 1rem;
+        }
+        
+        .btn-add-favorite {
+            width: 50px;
+            height: 50px;
+            background: #fff0f0;
+            border: 2px solid #e74c3c;
+            border-radius: 50%;
+            color: #e74c3c;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-add-cart, .btn-buy-now {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .btn-add-cart {
+            background: #333;
+            color: white;
+        }
+        
+        .btn-buy-now {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-add-cart:hover, .btn-buy-now:hover {
+            transform: translateY(-3px);
+        }
+        
+        .product-details {
+            margin-top: 3rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .details-tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 2rem;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            color: #666;
+        }
+        
+        .tab-btn.active {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #e74c3c;
+        }
+        
+        .tab-content {
+            display: none;
+            line-height: 1.8;
+            color: #555;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="product-detail-page">
+        <div class="product-detail-container" id="product-detail-container">
+            <!-- Isi akan di-load via JavaScript -->
+        </div>
+        
+        <div class="product-details">
+            <div class="details-tabs">
+                <button class="tab-btn active" data-tab="description">Deskripsi</button>
+                <button class="tab-btn" data-tab="specs">Spesifikasi</button>
+                <button class="tab-btn" data-tab="reviews">Ulasan</button>
+                <button class="tab-btn" data-tab="care">Perawatan</button>
+            </div>
+            
+            <div class="tab-content active" id="description">
+                <h3>Tentang Produk Ini</h3>
+                <p id="product-full-description">Memuat deskripsi produk...</p>
+            </div>
+            
+            <div class="tab-content" id="specs">
+                <h3>Spesifikasi Produk</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">Bahan</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">Katun Combed 30s</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">Berat</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">250 gram</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">Negara Asal</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #eee;">Indonesia</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="tab-content" id="reviews">
+                <h3>Ulasan Pelanggan</h3>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <strong>Budi Santoso</strong>
+                        <span class="stars">★★★★★</span>
+                    </div>
+                    <p>"Produk sangat bagus, bahan nyaman dan sesuai gambar."</p>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="care">
+                <h3>Tips Perawatan</h3>
+                <ul>
+                    <li>Cuci dengan air dingin atau suhu rendah</li>
+                    <li>Gunakan deterjen yang lembut</li>
+                    <li>Jangan gunakan pemutih</li>
+                    <li>Setrika dengan suhu rendah</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="imageModal">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img class="modal-image" id="modalImage" src="" alt="">
+    </div>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // ========== VARIABEL LOCAL ==========
+        let currentProduct = null;
+        let selectedColor = 0;
+        let selectedSize = 0;
+        let quantity = 1;
+        let currentImageIndex = 0;
+        
+        // Helper function untuk warna
+        function getColorCode(colorName) {
+            const colorMap = {
+                "Putih": "#FFFFFF",
+                "Hitam": "#000000",
+                "Merah": "#FF0000",
+                "Biru": "#0000FF",
+                "Hijau": "#00FF00",
+                "Pink": "#FFC0CB",
+                "Kuning": "#FFFF00",
+                "Abu": "#808080",
+                "Coklat": "#A52A2A",
+                "Cream": "#FFFDD0",
+                "Navy": "#000080",
+                "Hijau": "#008000",
+                "Default": "#666666"
+            };
+            return colorMap[colorName] || "#666666";
+        }
+        
+        // Get product ID from URL
+        function getProductIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = parseInt(urlParams.get('id'));
+            return id || 1;
+        }
+        
+        // Cari produk dari SEMUA SUMBER
+        function findProductById(productId) {
+            console.log('🔍 Searching for product ID:', productId);
+            
+            // 1. Cari di bestSeller
+            if (window.GLOBAL_PRODUCTS.bestSeller) {
+                const product = window.GLOBAL_PRODUCTS.bestSeller.find(p => p.id === productId);
+                if (product) {
+                    console.log('✅ Found in bestSeller:', product.name);
+                    return product;
+                }
+            }
+            
+            // 2. Cari di catalog
+            if (window.GLOBAL_PRODUCTS.catalog) {
+                const product = window.GLOBAL_PRODUCTS.catalog.find(p => p.id === productId);
+                if (product) {
+                    console.log('✅ Found in catalog:', product.name);
+                    return product;
+                }
+            }
+            
+            // 3. Fallback ke data default
+            console.log('⚠️ Using default product');
+            return {
+                id: productId,
+                name: `Produk ${productId}`,
+                price: 100000,
+                category: "uncategorized",
+                description: "Produk berkualitas tinggi dari PaduPakai",
+                image: "https://via.placeholder.com/600x800/eee/666?text=Produk+" + productId,
+                size: ["M"],
+                color: ["Default"],
+                stock: 10
+            };
+        }
+        
+        // Render product detail
+        function renderProductDetail() {
+            const productId = getProductIdFromURL();
+            currentProduct = findProductById(productId);
+            
+            if (!currentProduct) {
+                document.getElementById('product-detail-container').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #e74c3c; margin-bottom: 20px;"></i>
+                        <h3>Produk Tidak Ditemukan</h3>
+                        <p>Produk dengan ID ${productId} tidak ditemukan.</p>
+                        <a href="catalog.html" class="btn-hero" style="margin-top: 20px;">
+                            Kembali ke Katalog
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            const container = document.getElementById('product-detail-container');
+            
+            // Pastikan properti ada
+            if (!currentProduct.image) {
+                currentProduct.image = 'https://via.placeholder.com/600x800/eee/666?text=Produk';
+            }
+            
+            if (!currentProduct.color || currentProduct.color.length === 0) {
+                currentProduct.color = ["Default"];
+            }
+            
+            if (!currentProduct.size || currentProduct.size.length === 0) {
+                currentProduct.size = ["M"];
+            }
+            
+            // Generate color options
+            let colorOptionsHTML = '';
+            currentProduct.color.forEach((color, index) => {
+                colorOptionsHTML += `
+                    <div class="color-option ${index === selectedColor ? 'selected' : ''}" 
+                         onclick="selectColor(${index})">
+                        <span class="color-swatch" style="background: ${getColorCode(color)};"></span>
+                        ${color}
+                    </div>
+                `;
+            });
+            
+            // Generate size options
+            let sizeOptionsHTML = '';
+            currentProduct.size.forEach((size, index) => {
+                sizeOptionsHTML += `
+                    <div class="size-option ${index === selectedSize ? 'selected' : ''}" 
+                         onclick="selectSize(${index})">
+                        ${size}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = `
+                <div class="product-gallery">
+                    <img src="${currentProduct.image}" 
+                         alt="${currentProduct.name}" 
+                         class="main-image"
+                         onclick="openModal('${currentProduct.image}')"
+                         onerror="this.src='https://via.placeholder.com/600x800/eee/666?text=Produk'">
+                    
+                    <div class="thumbnail-container">
+                        <img src="${currentProduct.image}" 
+                             alt="Thumbnail" 
+                             class="thumbnail active"
+                             onclick="changeImage(0)"
+                             onerror="this.src='https://via.placeholder.com/80/eee/666?text=Gambar'">
+                    </div>
+                </div>
+                
+                <div class="product-info">
+                    <div>
+                        <span class="product-category">${currentProduct.category.toUpperCase()}</span>
+                        <h1 class="product-title">${currentProduct.name}</h1>
+                        
+                        <div class="product-rating">
+                            <span class="stars">★★★★★</span>
+                            <span>4.5 (50 ulasan)</span>
+                        </div>
+                        
+                        <div class="product-price">Rp ${currentProduct.price.toLocaleString()}</div>
+                        
+                        <p style="color: ${(currentProduct.stock || 10) > 5 ? '#27ae60' : '#e74c3c'}; margin-top: 1rem;">
+                            <i class="fas fa-box"></i> 
+                            ${(currentProduct.stock || 10) > 5 ? 'Stok Tersedia' : 'Stok Terbatas'} 
+                            (${currentProduct.stock || 10} pcs)
+                        </p>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Pilihan Warna:</label>
+                        <div class="color-options">
+                            ${colorOptionsHTML}
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Pilihan Ukuran:</label>
+                        <div class="size-options">
+                            ${sizeOptionsHTML}
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <label class="option-label">Kuantitas:</label>
+                        <div class="quantity-selector">
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="changeQuantity(-1)">-</button>
+                                <input type="text" class="qty-input" value="${quantity}" readonly>
+                                <button class="qty-btn" onclick="changeQuantity(1)">+</button>
+                            </div>
+                            <span>Stok tersedia: ${currentProduct.stock || 10}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-add-favorite" onclick="addCurrentToFavorites()">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <button class="btn-add-cart" onclick="addCurrentToCart()">
+                            <i class="fas fa-shopping-cart"></i> Tambah ke Keranjang
+                        </button>
+                        <button class="btn-buy-now" onclick="buyCurrentProduct()">
+                            <i class="fas fa-bolt"></i> Beli Sekarang
+                        </button>
+                    </div>
+                    
+                    <div class="product-description">
+                        <p>${currentProduct.description}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Update deskripsi lengkap
+            document.getElementById('product-full-description').textContent = currentProduct.description;
+        }
+        
+        // ========== FUNGSI LOCAL ==========
+        function selectColor(index) {
+            selectedColor = index;
+            renderProductDetail();
+        }
+        
+        function selectSize(index) {
+            selectedSize = index;
+            renderProductDetail();
+        }
+        
+        function changeQuantity(change) {
+            quantity += change;
+            if (quantity < 1) quantity = 1;
+            const maxStock = currentProduct.stock || 10;
+            if (quantity > maxStock) quantity = maxStock;
+            renderProductDetail();
+        }
+        
+        function addCurrentToFavorites() {
+            if (!currentProduct) {
+                showNotificationGlobal('Produk tidak ditemukan!', 'error');
+                return;
+            }
+            
+            // Gunakan fungsi global
+            addToFavoritesGlobal(currentProduct.id);
+        }
+        
+        function addCurrentToCart() {
+            if (!currentProduct) {
+                showNotificationGlobal('Produk tidak ditemukan!', 'error');
+                return;
+            }
+            
+            // Tambah ke cart menggunakan fungsi global
+            addToCartGlobal(currentProduct.id);
+        }
+        
+        function buyCurrentProduct() {
+            addCurrentToCart();
+            setTimeout(() => {
+                window.location.href = 'checkout.html';
+            }, 500);
+        }
+        
+        // ========== FUNGSI MODAL ==========
+        function openModal(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            
+            modalImage.src = imageSrc;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // ========== FUNGSI TAB ==========
+        function setupTabs() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.dataset.tab;
+                    
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+        
+        // ========== INISIALISASI ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Product detail page loaded');
+            renderProductDetail();
+            setupTabs();
+        });
+    </script>
+</body>
+</html>

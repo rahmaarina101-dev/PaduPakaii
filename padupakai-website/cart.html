@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .cart-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+        }
+        
+        .cart-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .cart-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .cart-items {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-image {
+            width: 100px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 1rem;
+        }
+        
+        .item-details {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .item-price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .item-options {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .delete-overlay {
+            position: absolute;
+            right: -80px;
+            top: 0;
+            height: 100%;
+            width: 80px;
+            background: #e74c3c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: right 0.3s;
+            cursor: pointer;
+        }
+        
+        .cart-item.swiped .delete-overlay {
+            right: 0;
+        }
+        
+        .cart-summary {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .summary-total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #e74c3c;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background: #c0392b;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .empty-cart i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="cart-page">
+        <div class="cart-header">
+            <h1>Keranjang Belanja</h1>
+            <p>Geser item ke kiri untuk menghapus</p>
+        </div>
+        
+        <div class="cart-container">
+            <div class="cart-items" id="cart-items-container">
+                <!-- Cart items akan di-load via JavaScript -->
+            </div>
+            
+            <div class="cart-summary">
+                <h2>Ringkasan Belanja</h2>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Ongkos Kirim</span>
+                    <span id="shipping">Rp 15.000</span>
+                </div>
+                <div class="summary-row">
+                    <span>Diskon</span>
+                    <span id="discount">Rp 0</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="total">Rp 0</span>
+                </div>
+                
+                <button class="checkout-btn" id="checkout-button" onclick="goToCheckout()">
+                    <i class="fas fa-credit-card"></i> Lanjut ke Pembayaran
+                </button>
+                
+                <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; text-align: center;">
+                    * Ongkir gratis untuk belanja di atas Rp 300.000
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let cartItems = [];
+        
+        function loadCartFromLocalStorage() {
+            const savedCart = JSON.parse(localStorage.getItem('cart'));
+            if (savedCart && savedCart.length > 0) {
+                cartItems = savedCart;
+            }
+        }
+        
+        function saveCartToLocalStorage() {
+            localStorage.setItem('cart', JSON.stringify(cartItems));
+            updateAllCounters();
+        }
+        
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            
+            if (cartItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>Keranjangmu masih kosong</h3>
+                        <p>Yuk, mulai belanja produk favoritmu!</p>
+                        <a href="catalog.html" class="btn-hero" style="margin-top: 1rem;">
+                            Mulai Belanja
+                        </a>
+                    </div>
+                `;
+                updateSummary(0);
+                return;
+            }
+            
+            let itemsHTML = '';
+            let subtotal = 0;
+            
+            cartItems.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                itemsHTML += `
+                    <div class="cart-item" data-index="${index}">
+                        <img src="${item.image || 'https://via.placeholder.com/100x120/eee/666?text=Produk'}" 
+                             alt="${item.name}" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-price">Rp ${item.price.toLocaleString()}</div>
+                            ${item.selectedColor ? `<div class="item-options">Warna: ${item.selectedColor} | Ukuran: ${item.selectedSize || 'M'}</div>` : ''}
+                            <div class="quantity-control">
+                                <button class="qty-btn" onclick="updateQuantity(${index}, -1)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span class="quantity">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${index}, 1)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <span style="margin-left: 20px; color: #e74c3c; font-weight: bold;">
+                                    Rp ${itemTotal.toLocaleString()}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="delete-overlay" onclick="removeItem(${index})">
+                            <i class="fas fa-trash"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = itemsHTML;
+            
+            // Tambahkan swipe event
+            document.querySelectorAll('.cart-item').forEach(item => {
+                let startX;
+                item.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                });
+                
+                item.addEventListener('touchmove', (e) => {
+                    if (!startX) return;
+                    const currentX = e.touches[0].clientX;
+                    const diff = startX - currentX;
+                    if (diff > 50) item.classList.add('swiped');
+                    else if (diff < -50) item.classList.remove('swiped');
+                });
+            });
+            
+            updateSummary(subtotal);
+        }
+        
+        function updateQuantity(index, change) {
+            cartItems[index].quantity += change;
+            if (cartItems[index].quantity < 1) cartItems[index].quantity = 1;
+            renderCartItems();
+            saveCartToLocalStorage();
+        }
+        
+        function removeItem(index) {
+            cartItems.splice(index, 1);
+            renderCartItems();
+            saveCartToLocalStorage();
+        }
+        
+        function updateSummary(subtotal) {
+            const shipping = subtotal > 300000 ? 0 : 15000;
+            const total = subtotal + shipping;
+            
+            document.getElementById('subtotal').textContent = 'Rp ' + subtotal.toLocaleString();
+            document.getElementById('shipping').textContent = shipping === 0 ? 'GRATIS' : 'Rp ' + shipping.toLocaleString();
+            document.getElementById('total').textContent = 'Rp ' + total.toLocaleString();
+            
+            const checkoutBtn = document.getElementById('checkout-button');
+            if (subtotal === 0) {
+                checkoutBtn.disabled = true;
+                checkoutBtn.style.opacity = '0.5';
+                checkoutBtn.textContent = 'Keranjang Kosong';
+            } else {
+                checkoutBtn.disabled = false;
+                checkoutBtn.style.opacity = '1';
+                checkoutBtn.innerHTML = '<i class="fas fa-credit-card"></i> Lanjut ke Pembayaran';
+            }
+        }
+        
+        function goToCheckout() {
+            if (cartItems.length === 0) {
+                showNotificationGlobal('Keranjang masih kosong!', 'error');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Cart page loaded');
+            loadCartFromLocalStorage();
+            renderCartItems();
+        });
+    </script>
+</body>
+</html>
